@@ -38,6 +38,10 @@ Work is tracked on the GitHub Project: https://github.com/users/dpeck12/projects
 - `src/` implementation: `world.cpp` (bodies, step), `collision.cpp` (broadphase, narrowphase), `solver.cpp` (contact solver)
 - `tests/` tests with a tiny built-in harness (no dependencies)
 
+## Speed
+
+Roughly 150 to 270 steps per second with 500 bodies and 77 to 130 with 1000 (120 Hz step, one core, laptop). Details, method and ideas: [docs/benchmarks.md](docs/benchmarks.md). Run it with `scripts/bench-wsl.sh`.
+
 ## Build and test
 
 CMake, C++20. On Windows the new test exe may be blocked by the machine's security policy, so tests also run under WSL:
