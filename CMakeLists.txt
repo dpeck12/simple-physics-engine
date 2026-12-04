@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(spe STATIC
     src/world.cpp
+    src/collision.cpp
 )
 target_include_directories(spe PUBLIC include)
 
@@ -17,6 +18,6 @@ else()
 endif()
 
 enable_testing()
-add_executable(spe_tests tests/test_main.cpp tests/test_math.cpp tests/test_world.cpp)
+add_executable(spe_tests tests/test_main.cpp tests/test_math.cpp tests/test_world.cpp tests/test_collision.cpp)
 target_link_libraries(spe_tests PRIVATE spe)
 add_test(NAME spe_tests COMMAND spe_tests)

@@ -5,10 +5,14 @@
 #include <vector>
 
 #include "spe/math.hpp"
+#include "spe/shapes.hpp"
 
 namespace spe {
 
 struct Body {
+    // Collision shape (None means the body does not collide).
+    Shape shape;
+
     // State.
     Vec3 position;
     Quat orientation;
@@ -39,8 +43,10 @@ struct Body {
 Body makeBox(Real mass, const Vec3& size, const Vec3& position);
 // A solid sphere.
 Body makeSphere(Real mass, Real radius, const Vec3& position);
-// An immovable body.
+// An immovable body with no collision shape.
 Body makeStatic(const Vec3& position);
+// An immovable half-space through `point` with the given outward normal (the ground, for normal {0,1,0}).
+Body makePlane(const Vec3& point, const Vec3& normal);
 
 class World {
 public:

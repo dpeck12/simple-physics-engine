@@ -5,6 +5,7 @@ namespace spe {
 Body makeBox(Real mass, const Vec3& size, const Vec3& position) {
     Body b;
     b.position = position;
+    b.shape = Shape::box(size * 0.5);
     b.inverseMass = 1 / mass;
     // Solid cuboid: I = m/12 * (h^2 + d^2, w^2 + d^2, w^2 + h^2)
     Real k = mass / 12;
@@ -17,8 +18,9 @@ Body makeBox(Real mass, const Vec3& size, const Vec3& position) {
 Body makeSphere(Real mass, Real radius, const Vec3& position) {
     Body b;
     b.position = position;
+    b.shape = Shape::sphere(radius);
     b.inverseMass = 1 / mass;
-    Real inv = 1 / (0.4 * mass * radius * radius);  // solid sphere: I = 2/5 m r^2
+    Real inv =1 / (0.4 * mass * radius * radius);  // solid sphere: I = 2/5 m r^2
     b.inverseInertiaLocal = {inv, inv, inv};
     return b;
 }
@@ -28,6 +30,12 @@ Body makeStatic(const Vec3& position) {
     b.position = position;
     b.inverseMass = 0;
     b.inverseInertiaLocal = {0, 0, 0};
+    return b;
+}
+
+Body makePlane(const Vec3& point, const Vec3& normal) {
+    Body b = makeStatic(point);
+    b.shape = Shape::plane(normal);
     return b;
 }
 
