@@ -8,7 +8,7 @@ Working: maths (Vec3, Quat, Mat3), rigid bodies and a fixed-step world, collisio
 
 Also working: joints (pins, rigid rods, springs) and a browser viewer with ten demo scenes (see below).
 
-Also written, **not yet run in a browser**: a thin game layer for the browser (`engine/`) and a playable sandbox (`game/`). It needs the engine compiled to WebAssembly, which needs the Emscripten SDK (see "Browser game layer" below). The loop, input, camera, renderer and drag tool are tested under Node; the WebAssembly build and the page itself are not yet.
+Also working: a thin game layer for the browser (`engine/`) and a playable sandbox (`game/`), with the engine compiled to WebAssembly (`engine/spe_wasm.js`, committed). Tested under Node, including all four sandbox scenes on the real WebAssembly. **Not yet looked at in a real browser** (no screenshot checks yet).
 
 Not yet: general convex shapes, hinge limits and motors.
 
