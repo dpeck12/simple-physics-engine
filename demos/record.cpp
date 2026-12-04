@@ -50,6 +50,11 @@ void frameJson(std::FILE* f, const World& w, const std::vector<std::size_t>& dyn
         std::fprintf(f, "%s[%.3f,%.3f,%.3f,%.4f,%.4f,%.4f,%.4f]", k ? "," : "", b.position.x, b.position.y, b.position.z,
                      b.orientation.w, b.orientation.x, b.orientation.y, b.orientation.z);
     }
+    std::fprintf(f, "],\"j\":[");
+    for (std::size_t k = 0; k < w.jointCount(); ++k) {
+        Vec3 p = w.jointAnchor(k, 0), q = w.jointAnchor(k, 1);
+        std::fprintf(f, "%s[%.3f,%.3f,%.3f,%.3f,%.3f,%.3f]", k ? "," : "", p.x, p.y, p.z, q.x, q.y, q.z);
+    }
     std::fprintf(f, "]");
     if (withContacts) {
         std::fprintf(f, ",\"c\":[");
@@ -77,10 +82,7 @@ bool record(demo::Scene scene, const std::string& dir) {
     World& w = scene.world;
 
     std::vector<std::size_t> dynamic, fixed;
-    for (std::size_t i = 0; i < w.bodyCount(); ++i) {
-        if (w.body(i).shape.type == Shape::Type::None) continue;
-        (w.body(i).isStatic() ? fixed : dynamic).push_back(i);
-    }
+    for (std::size_t i = 0; i < w.bodyCount(); ++i) (w.body(i).isStatic() ? fixed : dynamic).push_back(i);
 
     std::fprintf(f, "window.SPE_SCENES = window.SPE_SCENES || {};\nwindow.SPE_SCENES[%s] = {\n", jsonString(scene.name).c_str());
     std::fprintf(f, "\"title\":%s,\n\"description\":%s,\n", jsonString(scene.title).c_str(), jsonString(scene.description).c_str());
@@ -97,6 +99,12 @@ bool record(demo::Scene scene, const std::string& dir) {
     for (std::size_t k = 0; k < dynamic.size(); ++k) {
         std::fprintf(f, "%s", k ? "," : "");
         shapeJson(f, w.body(dynamic[k]));
+    }
+    std::fprintf(f, "],\n\"joints\":[");
+    for (std::size_t k = 0; k < w.jointCount(); ++k) {
+        const Joint& j = w.joint(k);
+        const char* kind = j.type == Joint::Type::BallSocket ? "pin" : (j.frequency > 0 ? "spring" : "rod");
+        std::fprintf(f, "%s\"%s\"", k ? "," : "", kind);
     }
     std::fprintf(f, "],\n\"frames\":[\n");
 

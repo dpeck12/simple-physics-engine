@@ -100,7 +100,7 @@ Scene rampFriction() {
 Scene ballChain() {
     Scene s;
     s.name = "ball_chain";
-    s.title = "Ball chain (cradle)";
+    s.title = "Ball chain (no joints)";
     s.description = "No gravity, perfectly bouncy balls and walls. One ball hits a row of five; the impulse passes along the row and the far ball leaves.";
     s.seconds = 14;
     s.camera = {{0, 0, 0}, 20, 0.25, 0.3};
@@ -118,6 +118,116 @@ Scene ballChain() {
     striker.restitution = 1;
     striker.velocity = {6, 0, 0};
     s.world.addBody(striker);
+    return s;
+}
+
+Scene cradle() {
+    Scene s;
+    s.name = "cradle";
+    s.title = "Newton's cradle";
+    s.description = "Five bouncy balls on 4 m rods (distance joints). One is pulled back and released; the impulse passes through the row and the far ball swings out.";
+    s.seconds = 12;
+    s.camera = {{0, 3, 0}, 15, 0.35, 0.2};
+    std::size_t ceiling = s.world.addBody(makeStatic({0, 0, 0}));
+    const Real length = 4;
+    for (int i = 0; i < 5; ++i) {
+        Real angle = i == 0 ? -0.6 : 0;
+        Vec3 anchor{i - 2.0, 6, 0};
+        Vec3 pos = anchor + Vec3{length * std::sin(angle), -length * std::cos(angle), 0};
+        Body b = makeSphere(1, 0.5, pos);
+        b.restitution = 1;
+        b.friction = 0;
+        std::size_t id = s.world.addBody(b);
+        s.world.addDistance(ceiling, id, anchor, pos);
+    }
+    return s;
+}
+
+Scene wreckingChain() {
+    Scene s;
+    s.name = "wrecking_chain";
+    s.title = "Chain and wrecking ball";
+    s.description = "A chain of ten links on pin joints with a 10 kg ball on the end, released from horizontal into a wall of boxes.";
+    s.seconds = 8;
+    s.camera = {{-1, 3, 0}, 16, 0.5, 0.25};
+    s.world.addBody(makePlane({0, 0, 0}, {0, 1, 0}));
+    std::size_t pivot = s.world.addBody(makeStatic({0, 6, 0}));
+    std::size_t prev = pivot;
+    Vec3 prevPos{0, 6, 0};
+    for (int i = 1; i <= 10; ++i) {
+        Vec3 pos{0.4 * i, 6, 0};
+        Body link = makeSphere(0.3, 0.12, pos);
+        link.angularDamping = 0.5;
+        std::size_t id = s.world.addBody(link);
+        s.world.addBallSocket(prev, id, (prevPos + pos) * 0.5 - (i == 1 ? Vec3{0.2, 0, 0} : Vec3{}));
+        prev = id;
+        prevPos = pos;
+    }
+    Body ball = makeSphere(10, 0.6, {4.6, 6, 0});
+    ball.angularDamping = 0.5;
+    std::size_t ballId = s.world.addBody(ball);
+    s.world.addBallSocket(prev, ballId, {4.2, 6, 0});
+    for (int col = 0; col < 2; ++col)
+        for (int row = 0; row < 4; ++row)
+            s.world.addBody(makeBox(1, {1, 1, 1}, {-1.8 - col * 1.0, 0.5 + row, 0}));
+    return s;
+}
+
+Scene springs() {
+    Scene s;
+    s.name = "springs";
+    s.title = "Springs";
+    s.description = "Three identical boxes on springs of the same stiffness (1 Hz), released 1 m below rest with damping ratios 0, 0.1 and 0.5.";
+    s.seconds = 8;
+    s.camera = {{0, 4, 0}, 13, 0.3, 0.15};
+    std::size_t beam = s.world.addBody(makeStatic({0, 0, 0}));
+    const Real zeta[3] = {0, 0.1, 0.5};
+    for (int i = 0; i < 3; ++i) {
+        Vec3 anchor{-3.0 + 3.0 * i, 8, 0};
+        Vec3 pos{anchor.x, 4.5, 0};
+        Body b = makeBox(1, {1, 1, 1}, pos);
+        std::size_t id = s.world.addBody(b);
+        s.world.addSpring(beam, id, anchor, pos + Vec3{0, 0.5, 0}, 2, 1.0, zeta[i]);
+    }
+    s.world.addBody(makePlane({0, 0, 0}, {0, 1, 0}));
+    return s;
+}
+
+Scene bridge() {
+    Scene s;
+    s.name = "bridge";
+    s.title = "Rope bridge";
+    s.description = "Eight planks joined by pairs of pin joints between two posts. Two boxes are dropped onto it.";
+    s.seconds = 8;
+    s.camera = {{4, 4, 0}, 16, 0.7, 0.3};
+    s.world.addBody(makePlane({0, 0, 0}, {0, 1, 0}));
+    std::size_t posts = s.world.addBody(makeStatic({0, 0, 0}));
+    const int n = 8;
+    const Real span = 7.6, sag = 0.6, top = 5;
+    // Vertices of the bridge along a shallow arc; each plank spans two neighbouring vertices.
+    Vec3 v[n + 1];
+    for (int i = 0; i <= n; ++i) v[i] = {span * i / n, top - sag * std::sin(kPi * i / n), 0};
+    std::size_t plank[n];
+    for (int i = 0; i < n; ++i) {
+        Vec3 d = v[i + 1] - v[i];
+        Body b = makeBox(1, {1.0, 0.12, 1.2}, (v[i] + v[i + 1]) * 0.5);
+        b.orientation = Quat::fromAxisAngle({0, 0, 1}, std::atan2(d.y, d.x));
+        b.angularDamping = 0.3;
+        b.linearDamping = 0.1;
+        plank[i] = s.world.addBody(b);
+    }
+    for (int i = 0; i <= n; ++i) {
+        for (Real z : {-0.5, 0.5}) {
+            Vec3 at = v[i] + Vec3{0, 0, z};
+            std::size_t a = i == 0 ? posts : plank[i - 1];
+            std::size_t b = i == n ? posts : plank[i];
+            s.world.addBallSocket(a, b, at);
+        }
+    }
+    Body box1 = makeBox(2, {1, 1, 1}, {2.2, 8, 0.1});
+    Body box2 = makeBox(2, {1, 1, 1}, {5.2, 10, -0.1});
+    s.world.addBody(box1);
+    s.world.addBody(box2);
     return s;
 }
 
@@ -159,6 +269,10 @@ std::vector<Scene> allScenes() {
     v.push_back(rampFriction());
     v.push_back(ballChain());
     v.push_back(mixedDrop());
+    v.push_back(cradle());
+    v.push_back(wreckingChain());
+    v.push_back(springs());
+    v.push_back(bridge());
     return v;
 }
 

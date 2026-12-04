@@ -6,13 +6,21 @@ A 3D physics engine, and the small game engine around it, written from scratch i
 
 Working: maths (Vec3, Quat, Mat3), rigid bodies and a fixed-step world, collision detection (spheres, oriented boxes, planes; sweep-and-prune broadphase), and collision response (sequential impulses with friction, restitution and warm starting). A stack of 5 boxes stands for 10 seconds; 10 boxes also stand.
 
-Also working: a browser viewer with six demo scenes (see below).
+Also working: joints (pins, rigid rods, springs) and a browser viewer with ten demo scenes (see below).
 
-Not yet: joints, the game-engine layer, general convex shapes.
+Not yet: the game-engine layer, general convex shapes, hinge limits and motors.
+
+## Joints
+
+- `addBallSocket(a, b, worldAnchor)`: a pin; the point stays shared, the bodies rotate freely about it.
+- `addDistance(a, b, anchorA, anchorB)`: a rigid rod at the current distance.
+- `addSpring(a, b, anchorA, anchorB, rest, frequencyHz, dampingRatio)`: a spring-damper. Oscillates at the given frequency whatever the masses; stable at any stiffness.
+- Hang something from the world with a static body (`makeStatic`) as one end. Jointed bodies ignore each other's collisions unless `collideConnected` is set.
+- Joints share the contact solver, so they stack with collisions. Fast whipping chains drift a little at a 120 Hz step (a 0.4 m link can be 5 cm out at about 10 m/s); a smaller step tightens it.
 
 ## Viewer and demos
 
-Open `viewer/index.html` in a browser (double-click it; no server or install needed). Pick a scene, drag to orbit, scroll to zoom, scrub the timeline. Tick "contacts" to see contact points and normals in red. Scenes: bouncing balls, box pyramid, pyramid hit by a heavy ball, ramp with friction, ball chain (a cradle without joints), mixed drop into a pit.
+Open `viewer/index.html` in a browser (double-click it; no server or install needed). Pick a scene, drag to orbit, scroll to zoom, scrub the timeline. Tick "contacts" to see contact points and normals in red. Scenes: bouncing balls, box pyramid, pyramid hit by a heavy ball, ramp with friction, ball chain (no joints), mixed drop into a pit, Newton's cradle, chain and wrecking ball, springs, rope bridge. Joints are drawn as dots (pins), lines (rods) and zigzags (springs).
 
 The viewer plays back recorded runs. To re-record after changing the engine or a scene (`demos/scenes.cpp`):
 

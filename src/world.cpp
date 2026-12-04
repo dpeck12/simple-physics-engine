@@ -52,16 +52,69 @@ std::size_t World::addBody(const Body& b) {
     return bodies_.size() - 1;
 }
 
+namespace {
+Vec3 toLocal(const Body& b, const Vec3& world) { return b.orientation.toMat3().transposed() * (world - b.position); }
+}  // namespace
+
+std::size_t World::addBallSocket(std::size_t a, std::size_t b, const Vec3& worldAnchor) {
+    Joint j;
+    j.type = Joint::Type::BallSocket;
+    j.a = a;
+    j.b = b;
+    j.localA = toLocal(bodies_[a], worldAnchor);
+    j.localB = toLocal(bodies_[b], worldAnchor);
+    joints_.push_back(j);
+    return joints_.size() - 1;
+}
+
+std::size_t World::addDistance(std::size_t a, std::size_t b, const Vec3& anchorA, const Vec3& anchorB) {
+    return addSpring(a, b, anchorA, anchorB, length(anchorB - anchorA), 0, 0);
+}
+
+std::size_t World::addSpring(std::size_t a, std::size_t b, const Vec3& anchorA, const Vec3& anchorB, Real restLength,
+                             Real frequencyHz, Real dampingRatio) {
+    Joint j;
+    j.type = Joint::Type::Distance;
+    j.a = a;
+    j.b = b;
+    j.localA = toLocal(bodies_[a], anchorA);
+    j.localB = toLocal(bodies_[b], anchorB);
+    j.length = restLength;
+    j.frequency = frequencyHz;
+    j.dampingRatio = dampingRatio;
+    joints_.push_back(j);
+    return joints_.size() - 1;
+}
+
+Vec3 World::jointAnchor(std::size_t i, int end) const {
+    const Joint& j = joints_[i];
+    const Body& b = bodies_[end == 0 ? j.a : j.b];
+    return b.position + b.orientation.toMat3() * (end == 0 ? j.localA : j.localB);
+}
+
 void World::step(Real dt) {
     // 1. Velocities from forces and gravity.
     for (Body& b : bodies_) {
         if (b.isStatic()) continue;
         b.velocity += (gravity + b.force * b.inverseMass) * dt;
         b.angularVelocity += (b.inverseInertiaWorld() * b.torque) * dt;
+        if (b.linearDamping > 0) b.velocity *= 1 / (1 + b.linearDamping * dt);
+        if (b.angularDamping > 0) b.angularVelocity *= 1 / (1 + b.angularDamping * dt);
     }
 
-    // 2. Find contacts and solve them so the velocities no longer push bodies into each other.
+    // 2. Find contacts (skipping pairs joined by a joint) and solve them and the joints
+    //    so the velocities no longer push bodies into each other or pull joints apart.
     manifolds_ = detectCollisions(*this);
+    if (!joints_.empty()) {
+        std::vector<Manifold> kept;
+        for (const Manifold& m : manifolds_) {
+            bool joined = false;
+            for (const Joint& j : joints_)
+                if (!j.collideConnected && ((j.a == m.a && j.b == m.b) || (j.a == m.b && j.b == m.a))) joined = true;
+            if (!joined) kept.push_back(m);
+        }
+        manifolds_ = std::move(kept);
+    }
     solveContacts(dt);
 
     // 3. Positions from the corrected velocities (semi-implicit Euler).

@@ -154,6 +154,28 @@
     items.sort((a, b) => b.depth - a.depth);
     for (const it of items) it.draw();
 
+    // Joints: a dot for a pin, a line for a rod, a zigzag for a spring (drawn over the bodies so they stay visible).
+    if (fr.j) {
+      ctx.lineWidth = 2;
+      scene.joints.forEach((kind, i) => {
+        const e = fr.j[i], p0 = [e[0], e[1], e[2]], p1 = [e[3], e[4], e[5]];
+        const a = project(c, p0), b = project(c, p1);
+        if (!a || !b) return;
+        ctx.strokeStyle = kind === 'spring' ? '#f2c14e' : '#d8dee9';
+        ctx.fillStyle = ctx.strokeStyle;
+        if (kind === 'pin') {
+          ctx.beginPath(); ctx.arc(a.x, a.y, 3.5, 0, Math.PI * 2); ctx.fill();
+          return;
+        }
+        ctx.beginPath(); ctx.moveTo(a.x, a.y);
+        if (kind === 'spring') {
+          const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, n = 12;
+          for (let k = 1; k < n; k++) { const t = k / n, off = (k % 2 ? 1 : -1) * Math.min(9, len * 0.08); ctx.lineTo(a.x + dx * t + nx * off, a.y + dy * t + ny * off); }
+        }
+        ctx.lineTo(b.x, b.y); ctx.stroke();
+      });
+    }
+
     if (fr.c) lastContacts = fr.c;
     if ($('contacts').checked) {
       for (const k of lastContacts) {
