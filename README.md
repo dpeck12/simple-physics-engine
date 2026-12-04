@@ -8,7 +8,27 @@ Working: maths (Vec3, Quat, Mat3), rigid bodies and a fixed-step world, collisio
 
 Also working: joints (pins, rigid rods, springs) and a browser viewer with ten demo scenes (see below).
 
-Not yet: the game-engine layer, general convex shapes, hinge limits and motors.
+Also written, **not yet run in a browser**: a thin game layer for the browser (`engine/`) and a playable sandbox (`game/`). It needs the engine compiled to WebAssembly, which needs the Emscripten SDK (see "Browser game layer" below). The loop, input, camera, renderer and drag tool are tested under Node; the WebAssembly build and the page itself are not yet.
+
+Not yet: general convex shapes, hinge limits and motors.
+
+## Browser game layer
+
+`engine/engine.js` is one plain script with: a fixed-timestep loop (physics at 120 Hz, drawing at the screen's rate, blended between states), keyboard and pointer input (mouse, touch, pen), an orbit camera, a small software 3D canvas renderer, entities, a drag-and-throw tool, and a `Game` that ties them together. The physics runs in WebAssembly through the C interface in `include/spe/capi.h`.
+
+```
+// one-time: install the compiler toolchain into ~/emsdk (no admin rights; remove with rm -rf ~/emsdk)
+wsl -d Ubuntu -- bash /mnt/c/Users/DanPeck/simple-physics-engine/scripts/setup-emsdk-wsl.sh
+// build the engine to engine/spe_wasm.js (one self-contained file)
+wsl -d Ubuntu -- bash /mnt/c/Users/DanPeck/simple-physics-engine/scripts/build-wasm-wsl.sh
+// then open game/index.html in a browser (double-click)
+// JavaScript tests (no build needed; the WebAssembly test is skipped until spe_wasm.js exists):
+cd engine; node --test test/
+```
+
+Sandbox controls: drag a block or ball to move and throw it; drag empty space to look around; wheel zooms; B box, S ball, X shoot, R reset, Space pause, C contacts.
+
+Scenes in the browser use the engine live (you can pick things up), unlike the recorded playback in `viewer/`. The renderer code is a copy of the viewer's, adapted; they could share it later.
 
 ## Joints
 

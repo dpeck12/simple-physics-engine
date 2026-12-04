@@ -330,6 +330,81 @@ std::vector<std::pair<std::size_t, std::size_t>> broadphasePairs(const World& wo
     return pairs;
 }
 
+namespace {
+
+// Distance along the (unit) ray to the body's surface, if it is hit. Fills the normal.
+bool rayBody(const Body& b, const Vec3& o, const Vec3& d, Real maxDistance, Real& t, Vec3& normal) {
+    switch (b.shape.type) {
+        case Shape::Type::Sphere: {
+            Vec3 oc = o - b.position;
+            Real r = b.shape.radius;
+            Real c = dot(oc, oc) - r * r;
+            if (c <= 0) { t = 0; normal = -d; return true; }  // starts inside
+            Real h = dot(oc, d);
+            Real disc = h * h - c;
+            if (h > 0 || disc < 0) return false;  // pointing away, or missing
+            t = -h - std::sqrt(disc);
+            normal = normalized(oc + d * t);
+            return t <= maxDistance;
+        }
+        case Shape::Type::Box: {
+            Mat3 inv = b.orientation.toMat3().transposed();
+            Vec3 lo = inv * (o - b.position), ld = inv * d;
+            Real tmin = -std::numeric_limits<Real>::infinity(), tmax = std::numeric_limits<Real>::infinity();
+            int axisIn = 0;
+            Real signIn = 1;
+            for (int k = 0; k < 3; ++k) {
+                Real h = b.shape.halfExtents[k], oc = lo[k], dk = ld[k];
+                if (std::fabs(dk) < 1e-12) {
+                    if (std::fabs(oc) > h) return false;
+                    continue;
+                }
+                Real t1 = (-h - oc) / dk, t2 = (h - oc) / dk;
+                Real sgn = -1;  // entering through the negative face if t1 is the nearer
+                if (t1 > t2) { std::swap(t1, t2); sgn = 1; }
+                if (t1 > tmin) { tmin = t1; axisIn = k; signIn = sgn; }
+                tmax = std::min(tmax, t2);
+                if (tmin > tmax) return false;
+            }
+            if (tmax < 0) return false;
+            if (tmin < 0) { t = 0; normal = -d; return true; }  // starts inside
+            t = tmin;
+            Vec3 local{0, 0, 0};
+            if (axisIn == 0) local.x = signIn; else if (axisIn == 1) local.y = signIn; else local.z = signIn;
+            normal = b.orientation.toMat3() * local;
+            return t <= maxDistance;
+        }
+        case Shape::Type::Plane: {
+            Real denom = dot(b.shape.normal, d);
+            if (denom >= -1e-12) return false;
+            t = dot(b.position - o, b.shape.normal) / denom;
+            normal = b.shape.normal;
+            return t >= 0 && t <= maxDistance;
+        }
+        default:
+            return false;
+    }
+}
+
+}  // namespace
+
+bool raycast(const World& world, const Vec3& origin, const Vec3& direction, Real maxDistance, RayHit& hit) {
+    Vec3 d = normalized(direction);
+    if (lengthSq(d) == 0) return false;
+    bool any = false;
+    Real best = maxDistance;
+    for (std::size_t i = 0; i < world.bodyCount(); ++i) {
+        Real t;
+        Vec3 n;
+        if (rayBody(world.body(i), origin, d, best, t, n) && (t < best || !any)) {
+            best = t;
+            hit = {i, t, origin + d * t, n};
+            any = true;
+        }
+    }
+    return any;
+}
+
 std::vector<Manifold> detectCollisions(const World& world) {
     std::vector<Manifold> result;
     for (const auto& [ia, ib] : broadphasePairs(world)) {

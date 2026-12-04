@@ -34,4 +34,16 @@ std::vector<std::pair<std::size_t, std::size_t>> broadphasePairs(const World& wo
 // Broadphase plus narrowphase over the whole world.
 std::vector<Manifold> detectCollisions(const World& world);
 
+struct RayHit {
+    std::size_t body = 0;
+    Real distance = 0;  // along the ray, from its origin
+    Vec3 point;
+    Vec3 normal;        // surface normal at the hit, facing the ray origin
+};
+
+// Casts a ray (direction need not be unit length) and returns the closest hit within maxDistance.
+// Spheres, boxes and planes are hit from the outside; a plane is hit only from its normal side.
+// A ray that starts inside a box or sphere hits it at distance 0. Bodies without a shape are ignored.
+bool raycast(const World& world, const Vec3& origin, const Vec3& direction, Real maxDistance, RayHit& hit);
+
 }  // namespace spe

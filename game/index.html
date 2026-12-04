@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Physics sandbox</title>
+<style>
+  :root { --bg: #12151b; --panel: #1b2029; --text: #e6e9ef; --muted: #98a2b3; --accent: #5aa2ff; --line: #2b3342; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #eef1f6; --panel: #ffffff; --text: #1a2030; --muted: #5b6475; --accent: #1f6feb; --line: #d5dae4; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; overscroll-behavior: none; }
+  header { padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 600; }
+  select, button { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; min-height: 36px; }
+  button { cursor: pointer; } button:hover { border-color: var(--accent); }
+  label { color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+  main { flex: 1; min-height: 0; position: relative; }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #hud { position: absolute; left: 12px; top: 10px; color: var(--muted); font-variant-numeric: tabular-nums; pointer-events: none; text-shadow: 0 0 4px var(--bg); }
+  #help { position: absolute; left: 12px; bottom: 10px; right: 12px; color: var(--muted); pointer-events: none; text-shadow: 0 0 4px var(--bg); font-size: 13px; }
+  #msg { padding: 24px; max-width: 640px; line-height: 1.6; }
+  code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Physics sandbox</h1>
+  <select id="scene" aria-label="Scene">
+    <option value="pyramid">Pyramid</option>
+    <option value="cradle">Newton's cradle</option>
+    <option value="bridge">Rope bridge</option>
+    <option value="springs">Springs</option>
+  </select>
+  <button id="box">Box (B)</button>
+  <button id="ball">Ball (S)</button>
+  <button id="shoot">Shoot (X)</button>
+  <button id="reset">Reset (R)</button>
+  <button id="pause">Pause (Space)</button>
+  <label><input type="checkbox" id="contacts" checked> contacts</label>
+</header>
+<main>
+  <canvas id="view"></canvas>
+  <div id="hud"></div>
+  <div id="help">Drag a block or ball to move and throw it. Drag empty space to look around. Mouse wheel zooms.</div>
+</main>
+<script src="../engine/engine.js"></script>
+<script src="../engine/spe_wasm.js" onerror="window.speWasmMissing = true"></script>
+<script src="sandbox.js"></script>
+</body>
+</html>
