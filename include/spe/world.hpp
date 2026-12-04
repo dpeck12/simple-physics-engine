@@ -2,8 +2,11 @@
 #pragma once
 
 #include <cstddef>
+#include <map>
+#include <utility>
 #include <vector>
 
+#include "spe/contact.hpp"
 #include "spe/math.hpp"
 #include "spe/shapes.hpp"
 
@@ -12,6 +15,9 @@ namespace spe {
 struct Body {
     // Collision shape (None means the body does not collide).
     Shape shape;
+    // Surface material. A pair uses sqrt(friction_a * friction_b) and max(restitution_a, restitution_b).
+    Real friction = 0.5;
+    Real restitution = 0;  // 0 = no bounce, 1 = perfectly elastic
 
     // State.
     Vec3 position;
@@ -43,6 +49,8 @@ struct Body {
 Body makeBox(Real mass, const Vec3& size, const Vec3& position);
 // A solid sphere.
 Body makeSphere(Real mass, Real radius, const Vec3& position);
+// An immovable box (a wall, a platform) of the given full size.
+Body makeStaticBox(const Vec3& size, const Vec3& position);
 // An immovable body with no collision shape.
 Body makeStatic(const Vec3& position);
 // An immovable half-space through `point` with the given outward normal (the ground, for normal {0,1,0}).
@@ -58,14 +66,29 @@ public:
     const Body& body(std::size_t i) const { return bodies_[i]; }
     std::size_t bodyCount() const { return bodies_.size(); }
 
-    // Advance by one fixed step of dt seconds (semi-implicit Euler).
+    // Solver settings.
+    int solverIterations = 20;      // velocity iterations per step
+    Real baumgarte = 0.2;           // fraction of penetration corrected per step
+    Real slop = 0.005;              // penetration tolerated before correcting (stops jitter)
+    Real maxCorrectionSpeed = 5;    // cap on the push-out speed from the positional correction
+    Real restitutionThreshold = 1;  // approach speeds below this do not bounce (so resting contacts stay still)
+
+    // Advance by one fixed step of dt seconds: forces and gravity, collision detection, contact
+    // solving (normal impulses, friction, restitution), then positions.
     void step(Real dt);
+
+    // Contacts found in the last step (for debug drawing and tests).
+    const std::vector<Manifold>& contacts() const { return manifolds_; }
 
     // Total kinetic energy (linear + rotational) of all dynamic bodies.
     Real kineticEnergy() const;
 
 private:
+    void solveContacts(Real dt);
+
     std::vector<Body> bodies_;
+    std::vector<Manifold> manifolds_;
+    std::map<std::pair<std::size_t, std::size_t>, std::vector<ContactImpulse>> warm_;
 };
 
 }  // namespace spe

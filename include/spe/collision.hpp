@@ -1,16 +1,12 @@
 // Collision detection: bounding boxes, broadphase and narrowphase.
-//
-// Conventions:
-//  - A contact normal is a unit vector pointing from body A towards body B.
-//    Pushing A along -normal and B along +normal separates them.
-//  - depth is how far the shapes overlap along the normal (always > 0 for a reported contact).
-//  - point is a world-space position midway between the two surfaces.
+// Contact conventions (normal from A to B, depth, point) are described in contact.hpp.
 #pragma once
 
 #include <cstddef>
 #include <utility>
 #include <vector>
 
+#include "spe/contact.hpp"
 #include "spe/world.hpp"
 
 namespace spe {
@@ -21,19 +17,6 @@ struct Aabb {
         return min.x <= o.max.x && max.x >= o.min.x && min.y <= o.max.y && max.y >= o.min.y &&
                min.z <= o.max.z && max.z >= o.min.z;
     }
-};
-
-struct Contact {
-    Vec3 point;
-    Vec3 normal;
-    Real depth = 0;
-};
-
-struct Manifold {
-    static constexpr int kMaxContacts = 8;
-    std::size_t a = 0, b = 0;  // body indices in the world (set by detectCollisions)
-    Contact contacts[kMaxContacts];
-    int count = 0;
 };
 
 // World-space bounding box. Planes get an effectively infinite box.

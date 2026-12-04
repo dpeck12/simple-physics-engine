@@ -1,6 +1,14 @@
 #include "spe/world.hpp"
 
+#include "spe/collision.hpp"
+
 namespace spe {
+
+Body makeStaticBox(const Vec3& size, const Vec3& position) {
+    Body b = makeStatic(position);
+    b.shape = Shape::box(size * 0.5);
+    return b;
+}
 
 Body makeBox(Real mass, const Vec3& size, const Vec3& position) {
     Body b;
@@ -45,16 +53,24 @@ std::size_t World::addBody(const Body& b) {
 }
 
 void World::step(Real dt) {
+    // 1. Velocities from forces and gravity.
+    for (Body& b : bodies_) {
+        if (b.isStatic()) continue;
+        b.velocity += (gravity + b.force * b.inverseMass) * dt;
+        b.angularVelocity += (b.inverseInertiaWorld() * b.torque) * dt;
+    }
+
+    // 2. Find contacts and solve them so the velocities no longer push bodies into each other.
+    manifolds_ = detectCollisions(*this);
+    solveContacts(dt);
+
+    // 3. Positions from the corrected velocities (semi-implicit Euler).
     for (Body& b : bodies_) {
         if (b.isStatic()) {
             b.force = {};
             b.torque = {};
             continue;
         }
-        // Velocities first, then positions from the new velocities (semi-implicit Euler).
-        b.velocity += (gravity + b.force * b.inverseMass) * dt;
-        b.angularVelocity += (b.inverseInertiaWorld() * b.torque) * dt;
-
         b.position += b.velocity * dt;
         const Vec3& w = b.angularVelocity;
         Quat spin{0, w.x, w.y, w.z};
