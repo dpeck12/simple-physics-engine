@@ -19,6 +19,14 @@ else()
 endif()
 
 enable_testing()
-add_executable(spe_tests tests/test_main.cpp tests/test_math.cpp tests/test_world.cpp tests/test_collision.cpp tests/test_response.cpp)
-target_link_libraries(spe_tests PRIVATE spe)
+add_library(spe_demos STATIC demos/scenes.cpp)
+target_link_libraries(spe_demos PUBLIC spe)
+
+# Writes viewer/data/*.js for the browser viewer: spe_record viewer/data
+add_executable(spe_record demos/record.cpp)
+target_link_libraries(spe_record PRIVATE spe_demos)
+
+add_executable(spe_tests tests/test_main.cpp tests/test_math.cpp tests/test_world.cpp tests/test_collision.cpp
+               tests/test_response.cpp tests/test_demos.cpp)
+target_link_libraries(spe_tests PRIVATE spe spe_demos)
 add_test(NAME spe_tests COMMAND spe_tests)

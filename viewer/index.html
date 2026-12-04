@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>simple-physics-engine viewer</title>
+<style>
+  :root {
+    --bg: #12151b; --panel: #1b2029; --text: #e6e9ef; --muted: #98a2b3; --accent: #5aa2ff; --line: #2b3342;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #eef1f6; --panel: #ffffff; --text: #1a2030; --muted: #5b6475; --accent: #1f6feb; --line: #d5dae4; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+  header { padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+  h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  select, button { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+  button { cursor: pointer; } button:hover { border-color: var(--accent); }
+  label { color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+  #desc { padding: 6px 16px; color: var(--muted); background: var(--panel); border-bottom: 1px solid var(--line); }
+  main { flex: 1; min-height: 0; position: relative; }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #hud { position: absolute; left: 12px; top: 10px; color: var(--muted); font-variant-numeric: tabular-nums; pointer-events: none; text-shadow: 0 0 4px var(--bg); }
+  footer { padding: 8px 16px; background: var(--panel); border-top: 1px solid var(--line); display: flex; gap: 12px; align-items: center; }
+  #scrub { flex: 1; accent-color: var(--accent); }
+  #err { color: #ff6b6b; padding: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>simple-physics-engine</h1>
+  <select id="scene" aria-label="Scene"></select>
+  <label><input type="checkbox" id="contacts" checked> contacts</label>
+  <label><input type="checkbox" id="outline"> outlines</label>
+  <label>speed <select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></label>
+  <button id="reset">Restart</button>
+</header>
+<div id="desc"></div>
+<main>
+  <canvas id="view"></canvas>
+  <div id="hud"></div>
+</main>
+<footer>
+  <button id="play">Pause</button>
+  <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Time">
+  <span id="time">0.00 s</span>
+</footer>
+<script>
+// Load data/index.js (the scene list), then each scene's data file. Plain script tags so it works from file://.
+function loadScript(src) {
+  return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('Could not load ' + src)); document.head.appendChild(s); });
+}
+(async () => {
+  try {
+    await loadScript('data/index.js');
+    await Promise.all(window.SPE_SCENE_LIST.map(n => loadScript('data/' + n + '.js')));
+    await loadScript('viewer.js');
+  } catch (e) {
+    document.querySelector('main').innerHTML = '<div id="err">' + e.message + '<br>Run <code>spe_record viewer/data</code> to create the scene files (see README).</div>';
+  }
+})();
+</script>
+</body>
+</html>
