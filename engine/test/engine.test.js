@@ -351,5 +351,5 @@ test('WebAssembly: a ball dropped on the ground comes to rest, and picking finds
   assert.equal(p.contacts().length, 6);
   const hit = p.raycast([0, 5, 0], [0, -1, 0]);
   assert.equal(hit.body, ball);
-  near(hit.distance, 4.5, 0.02);
+  near(hit.distance, 4.0, 0.02);  // from y=5 down to the top of the resting ball (y=1)
 });

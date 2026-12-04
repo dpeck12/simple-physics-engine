@@ -10,15 +10,15 @@
 #ifndef SPE_CAPI_H
 #define SPE_CAPI_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
 #define SPE_API EMSCRIPTEN_KEEPALIVE
 #else
 #define SPE_API
+#endif
+
+#ifdef __cplusplus
+extern "C" {
 #endif
 
 typedef struct spe_world spe_world;
