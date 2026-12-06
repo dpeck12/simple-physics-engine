@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Topple</title>
+<style>
+  :root { --bg: #12151b; --panel: #1b2029; --text: #e6e9ef; --muted: #98a2b3; --accent: #5aa2ff; --line: #2b3342; --good: #f2c14e; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #eef1f6; --panel: #ffffff; --text: #1a2030; --muted: #5b6475; --accent: #1f6feb; --line: #d5dae4; --good: #c98a00; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; overscroll-behavior: none; }
+  header { padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  h1 { font-size: 16px; margin: 0; font-weight: 700; }
+  #level { color: var(--muted); }
+  #shots { display: inline-flex; gap: 5px; align-items: center; }
+  .ball { width: 14px; height: 14px; border-radius: 50%; background: var(--text); }
+  .ball.used { background: transparent; border: 2px solid var(--line); }
+  #knocked { font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  main { flex: 1; min-height: 0; position: relative; }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+  #help { position: absolute; left: 12px; bottom: 10px; right: 12px; color: var(--muted); pointer-events: none; text-shadow: 0 0 4px var(--bg); font-size: 13px; }
+  #overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); }
+  #overlay.show { display: flex; }
+  #card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 28px; text-align: center; min-width: 240px; }
+  #card h2 { margin: 0 0 6px; }
+  #stars { font-size: 30px; letter-spacing: 4px; color: var(--good); min-height: 38px; }
+  #card .row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+  #msg { padding: 24px; max-width: 640px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Topple</h1>
+  <span id="level"></span>
+  <span id="shots" aria-label="Shots left"></span>
+  <span id="knocked"></span>
+  <button id="restart">Restart (R)</button>
+</header>
+<main>
+  <canvas id="view"></canvas>
+  <div id="help">Tap or click to fire at that spot. Drag to look around. Wheel zooms. Knock most of the blocks down; spare shots earn stars.</div>
+  <div id="overlay"><div id="card">
+    <h2 id="result"></h2>
+    <div id="stars"></div>
+    <div id="detail"></div>
+    <div class="row"><button id="retry">Try again</button><button id="next" class="primary">Next level</button></div>
+  </div></div>
+</main>
+<script src="../engine/engine.js"></script>
+<script src="../engine/spe_wasm.js"></script>
+<script src="topple.js"></script>
+<script src="topple-page.js"></script>
+</body>
+</html>

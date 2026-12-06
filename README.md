@@ -26,6 +26,8 @@ wsl -d Ubuntu -- bash /mnt/c/Users/DanPeck/simple-physics-engine/scripts/build-w
 cd engine; node --test test/
 ```
 
+**Topple** (`game/topple.html`) is a small game on the same layer: knock a structure down with a limited number of cannonballs, 5 levels, up to 3 stars each (spare shots). Tap or click to fire at that spot, drag to look around. Rules and levels are in `game/topple.js`; a bot in `engine/test/topple.test.js` checks that every level can be won.
+
 Sandbox controls: drag a block or ball to move and throw it; drag empty space to look around; wheel zooms; B box, S ball, X shoot, R reset, Space pause, C contacts.
 
 Scenes in the browser use the engine live (you can pick things up), unlike the recorded playback in `viewer/`. The renderer code is a copy of the viewer's, adapted; they could share it later.
