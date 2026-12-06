@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build in Release under Linux (WSL) and run the benchmark.
-# From Windows:  wsl -d Ubuntu -- bash /mnt/c/Users/DanPeck/simple-physics-engine/scripts/bench-wsl.sh
+# From Windows:  wsl -d Ubuntu -- bash /mnt/c/Users/<you>/simple-physics-engine/scripts/bench-wsl.sh
 set -euo pipefail
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out="$HOME/spe-build"

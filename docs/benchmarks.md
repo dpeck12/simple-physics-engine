@@ -3,7 +3,7 @@
 Baseline for comparing changes. Run with:
 
 ```
-wsl -d Ubuntu -- bash /mnt/c/Users/DanPeck/simple-physics-engine/scripts/bench-wsl.sh
+wsl -d Ubuntu -- bash /mnt/c/Users/<you>/simple-physics-engine/scripts/bench-wsl.sh
 ```
 
 ## Setup

@@ -18,9 +18,9 @@ Not yet: general convex shapes, hinge limits and motors.
 
 ```
 // one-time: install the compiler toolchain into ~/emsdk (no admin rights; remove with rm -rf ~/emsdk)
-wsl -d Ubuntu -- bash /mnt/c/Users/DanPeck/simple-physics-engine/scripts/setup-emsdk-wsl.sh
+wsl -d Ubuntu -- bash /mnt/c/Users/<you>/simple-physics-engine/scripts/setup-emsdk-wsl.sh
 // build the engine to engine/spe_wasm.js (one self-contained file)
-wsl -d Ubuntu -- bash /mnt/c/Users/DanPeck/simple-physics-engine/scripts/build-wasm-wsl.sh
+wsl -d Ubuntu -- bash /mnt/c/Users/<you>/simple-physics-engine/scripts/build-wasm-wsl.sh
 // then open game/index.html in a browser (double-click)
 // JavaScript tests (no build needed; the WebAssembly test is skipped until spe_wasm.js exists):
 cd engine; node --test test/
@@ -47,7 +47,7 @@ Open `viewer/index.html` in a browser (double-click it; no server or install nee
 The viewer plays back recorded runs. To re-record after changing the engine or a scene (`demos/scenes.cpp`):
 
 ```
-wsl -d Ubuntu -- bash -c "bash /mnt/c/Users/DanPeck/simple-physics-engine/scripts/test-wsl.sh && ~/spe-build/spe_record /mnt/c/Users/DanPeck/simple-physics-engine/viewer/data"
+wsl -d Ubuntu -- bash -c "bash /mnt/c/Users/<you>/simple-physics-engine/scripts/test-wsl.sh && ~/spe-build/spe_record /mnt/c/Users/<you>/simple-physics-engine/viewer/data"
 ```
 
 The recorded files in `viewer/data/` are committed so the viewer works straight away.
@@ -69,10 +69,14 @@ Roughly 150 to 270 steps per second with 500 bodies and 77 to 130 with 1000 (120
 CMake, C++20. On Windows the new test exe may be blocked by the machine's security policy, so tests also run under WSL:
 
 ```
-wsl -d Ubuntu -- bash /mnt/c/Users/DanPeck/simple-physics-engine/scripts/test-wsl.sh
+wsl -d Ubuntu -- bash /mnt/c/Users/<you>/simple-physics-engine/scripts/test-wsl.sh
 ```
 
 ## Rules
 
 - Fixed timestep, `double` precision, no fast-math, no clock or random reads: the same inputs give bit-identical results.
 - A contact normal points from body A to body B. Contact depth is positive.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
